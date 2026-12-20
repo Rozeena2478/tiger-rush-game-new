@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIGER RUSH</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <!-- 10-Second Loading Screen Skip Button Overlay -->
+    <button id="btn-skip-load" class="pixel-btn subtle-btn hidden" type="button">SKIP &gt;&gt;</button>
+
+    <!-- Main Menu Overlay -->
+    <div id="menu-overlay" class="overlay hidden">
+      <div class="menu-card pixel-panel">
+        <div class="badge-tag">VANDALUR WILDLIFE RESCUE</div>
+        <h1 class="game-title">TIGER RUSH</h1>
+        <p class="menu-story">
+          A wild Bengal tiger has wandered onto the Vandalur urban fringe.
+          Ride your <strong>kumki elephant</strong>, soothe the tiger without harm,
+          lure it with meat bait, and safely escort it to the
+          <strong>Rehabilitation Centre</strong>.
+        </p>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="pixel-btn primary-btn" type="button">START RESCUE MISSION</button>
+          <div class="menu-row">
+            <button id="btn-howto" class="pixel-btn" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="pixel-btn" type="button">SETTINGS</button>
+          </div>
+        </div>
+
+        <div class="best-stats">
+          <span>BEST SCORE: <strong id="menu-best-score">0</strong></span>
+          <span>BEST RANK: <strong id="menu-best-rank">-</strong></span>
+          <span>RESCUES: <strong id="menu-rescues">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div id="howto-overlay" class="overlay hidden">
+      <div class="modal-card pixel-panel">
+        <h2>HOW TO PLAY</h2>
+        <div class="howto-grid">
+          <div class="howto-section">
+            <h3>CONTROLS</h3>
+            <ul>
+              <li><kbd>WASD</kbd> / <kbd>Arrows</kbd> — Move Kumki Elephant</li>
+              <li><kbd>SHIFT</kbd> / <kbd>J</kbd> — Jump over logs, rocks &amp; cones</li>
+              <li><kbd>SPACE</kbd> — Emit Calming Wave (lowers Tiger Stress)</li>
+              <li><kbd>E</kbd> or <kbd>Right-Click</kbd> — Drop Meat Bait (lures &amp; calms)</li>
+              <li><kbd>Mouse</kbd> + <kbd>Left-Click</kbd> — Aim &amp; Fire Safe Dart (Level 3)</li>
+              <li><kbd>P</kbd> / <kbd>ESC</kbd> — Pause Mission</li>
+            </ul>
+          </div>
+          <div class="howto-section">
+            <h3>3-PHASE RESCUE (3:00 TIMER)</h3>
+            <ul>
+              <li><strong>LVL 1 – City Perimeter:</strong> Gather clues (footprints &amp; CCTV) and supplies, then enter the forest gate.</li>
+              <li><strong>LVL 2 – Forest Tracking:</strong> Track the tiger, keep distance, and calm it with <kbd>SPACE</kbd> &amp; bait.</li>
+              <li><strong>LVL 3 – Rehab Rescue:</strong> Lower stress below <strong>40%</strong>, dart the tiger, and escort it with the support elephant to the Rehab Centre!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="howto-tip">
+          NON-LETHAL MISSION: Never crowd the tiger! Keep Stress below 100% and watch its state icons (<code>?</code> curious, <code>!</code> startled, <code>~</code> calm, meat icon when lured, <code>Zzz</code> sleeping).
+        </div>
+        <button id="btn-howto-close" class="pixel-btn primary-btn" type="button">BACK TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-overlay" class="overlay hidden">
+      <div class="modal-card pixel-panel compact-modal">
+        <h2>SETTINGS</h2>
+        <div class="setting-row">
+          <label for="toggle-sound">SOUND &amp; MUSIC</label>
+          <button id="toggle-sound" class="pixel-btn toggle-btn" type="button">ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="slider-volume">MASTER VOLUME (<span id="volume-label">75%</span>)</label>
+          <input id="slider-volume" type="range" min="0" max="100" value="75" />
+        </div>
+        <div class="setting-row">
+          <label for="toggle-shake">SCREEN SHAKE</label>
+          <button id="toggle-shake" class="pixel-btn toggle-btn" type="button">ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="toggle-radar">TRACKING RADAR</label>
+          <button id="toggle-radar" class="pixel-btn toggle-btn" type="button">ON</button>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-settings-close" class="pixel-btn primary-btn" type="button">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="modal-card pixel-panel compact-modal">
+        <h2>MISSION PAUSED</h2>
+        <div class="pause-actions">
+          <button id="btn-resume" class="pixel-btn primary-btn" type="button">RESUME</button>
+          <button id="btn-pause-settings" class="pixel-btn" type="button">SETTINGS</button>
+          <button id="btn-restart" class="pixel-btn" type="button">RESTART MISSION</button>
+          <button id="btn-quit" class="pixel-btn danger-btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Defeat Summary Overlay -->
+    <div id="end-overlay" class="overlay hidden">
+      <div class="modal-card pixel-panel">
+        <div id="end-badge" class="badge-tag">RESCUE COMPLETE</div>
+        <h2 id="end-title">TIGER SAFELY REHABILITATED!</h2>
+        <p id="end-subtitle"></p>
+
+        <div class="score-breakdown">
+          <div class="score-line"><span>COINS COLLECTED</span><strong id="end-coins">0</strong></div>
+          <div class="score-line"><span>HIDDEN BONUSES</span><strong id="end-secrets">0 / 0</strong></div>
+          <div class="score-line"><span>TIME BONUS</span><strong id="end-time-bonus">0</strong></div>
+          <div class="score-line"><span>CALM RESCUE BONUS</span><strong id="end-calm-bonus">0</strong></div>
+          <div class="score-line total-line"><span>TOTAL SCORE</span><strong id="end-total">0</strong></div>
+          <div class="score-line rank-line"><span>RANGER RANK</span><strong id="end-rank">S</strong></div>
+        </div>
+
+        <div class="menu-row">
+          <button id="btn-play-again" class="pixel-btn primary-btn" type="button">PLAY AGAIN</button>
+          <button id="btn-end-menu" class="pixel-btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick HUD Top-Right Controls -->
+    <div id="hud-quick-controls" class="hidden">
+      <button id="btn-hud-mute" class="pixel-mini-btn" type="button" title="Toggle Sound">SFX: ON</button>
+      <button id="btn-hud-pause" class="pixel-mini-btn" type="button" title="Pause (ESC)">PAUSE</button>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/sprites.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/ai.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
